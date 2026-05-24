@@ -7,11 +7,24 @@ global:
   cache_dir: "data/cache"
   drift_log_path: "data/drift_metrics.json"
 
+data:
+  cache_dir: "data/cache"
+  default_players:
+    - "DrNykterstein"
+    - "GM_Hikaru"
+    - "penguingim1"
+    - "Zhigalko_Sergei"
+  raw_data_path: "data/lichess_raw.pgn"
+  processed_data_path: "data/lichess_features.csv"
+  seed_games_count: 300
+  drift_log_path: "data/drift_metrics.json"
+
 mlflow:
   tracking_uri: "sqlite:///mlflow.db"
   experiment_name: "multi-sport-pregame-prediction"
 
 benchmark:
+  random_state: 42
   models:
     - "logistic_regression"
     - "random_forest"
@@ -21,6 +34,26 @@ benchmark:
     - "class_weight"
     - "random_oversample"
     - "smote"
+  feature_sets:
+    basic:
+      - "white_rating"
+      - "black_rating"
+      - "rating_diff"
+      - "time_control_base"
+      - "time_control_increment"
+    meta_and_tactics:
+      - "white_rating"
+      - "black_rating"
+      - "rating_diff"
+      - "time_control_base"
+      - "time_control_increment"
+      - "material_balance_move_10"
+      - "material_balance_move_20"
+      - "material_balance_move_30"
+      - "castling_diff"
+      - "checks_diff"
+      - "avg_move_time_diff"
+      - "game_length_moves"
 
 # ==============================================================
 # PLATFORM-SPECIFIC ADAPTER CONFIGURATIONS

@@ -99,38 +99,46 @@ class LichessDataIngestor:
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
         
         openings = [
-            ("Sicilian Defense: Najdorf Variation", "B90", ["e4 c5", "Nf3 d6", "d4 cxd4", "Nxd4 Nf6", "Nc3 a6"]),
-            ("Ruy Lopez: Berlin Defense", "C67", ["e4 e5", "Nf3 Nc6", "Bb5 Nf6", "O-O Nxe4", "d4 Nd6"]),
-            ("Queen's Gambit Declined: Orthodox Defense", "D60", ["d4 d5", "c4 e6", "Nc3 Nf6", "Bg5 Be7", "e3 O-O"]),
-            ("King's Indian Defense: Orthodox Variation", "E97", ["d4 Nf6", "c4 g6", "Nc3 Bg7", "e4 d6", "Nf3 O-O", "Be2 e5", "O-O Nc6"]),
-            ("Caro-Kann Defense: Classical Variation", "B18", ["e4 c6", "d4 d5", "Nc3 dxe4", "Nxe4 Bf5", "Ng3 Bg6"]),
-            ("French Defense: Winawer Variation", "C18", ["e4 e6", "d4 d5", "Nc3 Bb4", "e5 c5", "a3 Bxc3+", "bxc3"]),
-            ("Italian Game: Giuoco Piano", "C50", ["e4 e5", "Nf3 Nc6", "Bc4 Bc5", "O-O Nf6", "d3 d6"])
+            # Each: (name, eco, moves_white, moves_black) — interleaved
+            ("Najdorf Sicilian", "B90", ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6", "Be3", "e5", "Nb3", "Be6", "f3", "Nbd7", "Qd2", "b5", "O-O-O", "Be7"]),
+            ("Berlin Defense", "C67", ["e4", "e5", "Nf3", "Nc6", "Bb5", "Nf6", "O-O", "Nxe4", "d4", "Nd6", "Bxc6", "dxc6", "dxe5", "Nf5", "Qxd8+", "Kxd8", "Rd1+", "Ke8"]),
+            ("QGD Orthodox", "D60", ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "Bg5", "Be7", "e3", "O-O", "Nf3", "Nbd7", "Rc1", "c6", "Bd3", "dxc4", "Bxc4", "b5"]),
+            ("KID Orthodox", "E97", ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O", "Be2", "e5", "O-O", "Nc6", "d5", "Ne7"]),
+            ("Caro-Kann Classical", "B18", ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6", "h4", "h6", "Nf3", "Nd7", "h5", "Bh7"]),
+            ("French Winawer", "C18", ["e4", "e6", "d4", "d5", "Nc3", "Bb4", "e5", "c5", "a3", "Bxc3+", "bxc3", "Ne7", "Qd3", "Nbc6", "Nf3", "Qa5"]),
+            ("Italian Giuoco Piano", "C50", ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "O-O", "Nf6", "d3", "d6", "c3", "O-O", "Nbd2", "a5", "Re1", "Ba7"]),
+            ("Petrov Defense", "C42", ["e4", "e5", "Nf3", "Nf6", "Nxe5", "d6", "Nf3", "Nxe4", "d4", "d5", "Bd3", "Nc6", "O-O", "Be7", "c4", "Nb4"]),
+            ("Sicilian Dragon", "B70", ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "g6", "Be3", "Bg7", "f3", "O-O", "Qd2", "Nc6"]),
+            ("Slav Defense", "D10", ["d4", "d5", "c4", "c6", "Nc3", "Nf6", "Nf3", "dxc4", "a4", "Bf5", "e3", "e6", "Bxc4", "Bb4", "O-O", "O-O"]),
+            ("Ruy Lopez Closed", "C84", ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7", "Re1", "b5", "Bb3", "d6", "c3", "O-O"]),
+            ("Queen's Indian", "E15", ["d4", "Nf6", "c4", "e6", "Nf3", "b6", "g3", "Ba6", "b3", "Bb4+", "Bd2", "Be7", "Bg2", "c6", "O-O", "d5"]),
+            ("Grünfeld Defense", "D85", ["d4", "Nf6", "c4", "g6", "Nc3", "d5", "cxd5", "Nxd5", "e4", "Nxc3", "bxc3", "Bg7", "Nf3", "c5", "Bb5+", "Nc6"]),
+            ("Nimzo-Indian", "E32", ["d4", "Nf6", "c4", "e6", "Nc3", "Bb4", "Qc2", "O-O", "a3", "Bxc3+", "Qxc3", "d6", "Nf3", "e5", "dxe5", "dxe5"]),
+            ("Benoni Defense", "A67", ["d4", "Nf6", "c4", "c5", "d5", "e6", "Nc3", "exd5", "cxd5", "d6", "e4", "g6", "Nf3", "Bg7", "Be2", "O-O"]),
         ]
-        
         terminations = ["Normal", "Time forfeit", "Rules infraction"]
         players = CONFIG["data"]["default_players"]
-        
+
         pgns = []
         for i in range(num_games):
             white = random.choice(players)
             black = random.choice([p for p in players if p != white])
-            
+
             # Select rating based on player strength (simulated around 2500 - 2900)
             white_rating = random.randint(2450, 2850)
             black_rating = random.randint(2450, 2850)
             rating_diff = white_rating - black_rating
-            
+
             # Determine outcome based on rating difference + slight white advantage
             draw_prob = 0.35  # grandmaster draws are common
             white_win_prob = 0.35 + (rating_diff / 800) + 0.05
             black_win_prob = 1.0 - draw_prob - white_win_prob
-            
+
             # Clip probabilities to realistic limits
             white_win_prob = max(0.1, min(0.7, white_win_prob))
             black_win_prob = max(0.1, min(0.7, black_win_prob))
             draw_prob = 1.0 - white_win_prob - black_win_prob
-            
+
             outcome_roll = random.random()
             if outcome_roll < white_win_prob:
                 result = "1-0"
@@ -138,53 +146,36 @@ class LichessDataIngestor:
                 result = "0-1"
             else:
                 result = "1/2-1/2"
-                
-            opening_name, eco, first_moves = random.choice(openings)
-            
-            # Generate simulated moves with clocks
-            # Total moves will be random between 25 and 60
-            num_moves = random.randint(25, 60)
-            
-            move_strs = []
-            white_clock = 180.0  # 3 minutes in seconds
+
+            opening_name, eco, all_moves = random.choice(openings)
+
+            # Build full PGN move text with clocks
+            white_clock = 180.0
             black_clock = 180.0
             inc = 2.0
-            
-            # Write starting moves
-            move_idx = 1
-            for j, move in enumerate(first_moves):
-                sub_moves = move.split()
-                if j % 1 == 0:  # representing complete moves
-                    move_round = (j // 2) + 1
-                    
-            # Let's generate moves procedurally
-            for m in range(1, num_moves + 1):
-                # Simulated move generation with clocks
+
+            move_strs = []
+            for move_num in range(0, len(all_moves), 2):
                 w_time = random.uniform(1.0, 15.0)
                 b_time = random.uniform(1.0, 15.0)
-                
                 white_clock = max(0.5, white_clock - w_time + inc)
                 black_clock = max(0.5, black_clock - b_time + inc)
-                
-                # Check for clock out in forfeit outcomes
-                if m == num_moves and random.choice(terminations) == "Time forfeit":
-                    if result == "1-0":
-                        black_clock = 0.0
-                    elif result == "0-1":
-                        white_clock = 0.0
-                
+
                 w_min, w_sec = int(white_clock // 60), int(white_clock % 60)
                 b_min, b_sec = int(black_clock // 60), int(black_clock % 60)
+
+                w_clk = f"{{[%clk {w_min}:{w_sec:02d}]}}"
+                b_clk = f"{{[%clk {b_min}:{b_sec:02d}]}}"
+
+                full_move_num = (move_num // 2) + 1
+                w_move = all_moves[move_num]
+                b_move = all_moves[move_num + 1] if move_num + 1 < len(all_moves) else ""
                 
-                w_clk_str = f"{{ [%clk {w_min}:{w_sec:02d}] }}"
-                b_clk_str = f"{{ [%clk {b_min}:{b_sec:02d}] }}"
-                
-                # Abstract representation of standard moves
-                w_move = f"e{random.choice([2,3,4])}" if m > 3 else "Nf3"
-                b_move = f"d{random.choice([5,6])}" if m > 3 else "Nf6"
-                
-                move_strs.append(f"{m}. {w_move} {w_clk_str} {b_move} {b_clk_str}")
-                
+                if b_move:
+                    move_strs.append(f"{full_move_num}. {w_move} {w_clk} {b_move} {b_clk}")
+                else:
+                    move_strs.append(f"{full_move_num}. {w_move} {w_clk}")
+
             moves_text = " ".join(move_strs) + f" {result}"
             
             time_control = "180+2"

@@ -76,7 +76,6 @@ class ChessModelFactory:
         if model_type == "logistic_regression":
             model_class_weight = "balanced" if balancing_method == "class_weight" else None
             model = LogisticRegression(
-                multi_class="multinomial",
                 max_iter=1000,
                 class_weight=model_class_weight,
                 random_state=random_state
