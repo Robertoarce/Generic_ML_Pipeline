@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # 1. MLFLOW TRACKING & MODEL REGISTRY SERVER
+  # ==========================================
+  mlflow:
+    image: python:3.10-slim
+    container_name: chess_mlops_mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    command: bash -c "pip install mlflow>=2.10.0 && mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///workspace/mlflow.db --default-artifact-root /workspace/mlruns"
+    restart: always
+
+  # ==========================================
+  # 2. STREAMLIT PREMIUM INTERACTIVE DASHBOARD
+  # ==========================================
+  dashboard:
+    image: python:3.10-slim
+    container_name: chess_mlops_dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    environment:
+      - PYTHONPATH=/workspace
+    command: bash -c "pip install -r requirements.txt && streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0"
+    depends_on:
+      - mlflow
+    restart: always
+
+  # ==========================================
+  # 3. APACHE AIRFLOW ORCHESTRATION ENGINE
+  # ==========================================
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    container_name: chess_mlops_airflow
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/workspace
+      - ./airflow/dags:/opt/airflow/dags
+    environment:
+      - LOAD_EX=False
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - AIRFLOW__CORE__SQL_ALCHEMY_CONN=sqlite:////workspace/airflow.db
+      - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
+      - PYTHONPATH=/workspace
+    working_dir: /workspace
+    # Initialize SQLite db, create admin user, and start Scheduler + Webserver concurrently
+    command: bash -c "airflow db init && airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@example.com --password admin && (airflow scheduler & airflow webserver)"
+    depends_on:
+      - mlflow
+    restart: always

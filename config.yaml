@@ -1,0 +1,104 @@
+# Centralized ML Pipeline Configuration File
+# Configures global parameters and domain-specific settings for Lichess, Chess.com, Tennis, and Soccer World Cup.
+
+global:
+  random_state: 42
+  cv_splits: 3
+  cache_dir: "data/cache"
+  drift_log_path: "data/drift_metrics.json"
+
+mlflow:
+  tracking_uri: "sqlite:///mlflow.db"
+  experiment_name: "multi-sport-pregame-prediction"
+
+benchmark:
+  models:
+    - "logistic_regression"
+    - "random_forest"
+    - "lightgbm"
+  balancing_methods:
+    - "none"
+    - "class_weight"
+    - "random_oversample"
+    - "smote"
+
+# ==============================================================
+# PLATFORM-SPECIFIC ADAPTER CONFIGURATIONS
+# ==============================================================
+
+platforms:
+  # ♟️ Lichess Chess Platform
+  lichess:
+    default_players:
+      - "DrNykterstein"
+      - "GM_Hikaru"
+      - "penguingim1"
+      - "Zhigalko_Sergei"
+    raw_data_path: "data/lichess_raw.pgn"
+    processed_data_path: "data/lichess_features.csv"
+    features:
+      numeric:
+        - "white_rating"
+        - "black_rating"
+        - "rating_diff"
+        - "time_control_base"
+        - "time_control_increment"
+        - "player_historic_winrate_diff"
+      categorical:
+        - "rated"
+        - "speed"
+
+  # ♟️ Chess.com Chess Platform
+  chess_com:
+    default_players:
+      - "Hikaru"
+      - "MagnusCarlsen"
+      - "DanielNaroditsky"
+      - "GarryKasparov"
+    raw_data_path: "data/chesscom_raw.pgn"
+    processed_data_path: "data/chesscom_features.csv"
+    features:
+      numeric:
+        - "white_rating"
+        - "black_rating"
+        - "rating_diff"
+        - "time_control_base"
+        - "time_control_increment"
+        - "player_historic_winrate_diff"
+      categorical:
+        - "rated"
+        - "speed"
+
+  # 🎾 ATP Tennis Match Platform
+  tennis:
+    processed_data_path: "data/tennis_features.csv"
+    features:
+      numeric:
+        - "p1_rank"
+        - "p2_rank"
+        - "rank_diff"
+        - "p1_age"
+        - "p2_age"
+        - "p1_historic_winrate"
+        - "p2_historic_winrate"
+      categorical:
+        - "surface"
+        - "p1_hand"
+        - "p2_hand"
+
+  # ⚽ Soccer World Cup Tournament Platform
+  worldcup:
+    processed_data_path: "data/worldcup_features.csv"
+    features:
+      numeric:
+        - "team1_fifa_rank"
+        - "team2_fifa_rank"
+        - "rank_diff"
+        - "team1_avg_goals_scored"
+        - "team2_avg_goals_scored"
+        - "team1_avg_goals_conceded"
+        - "team2_avg_goals_conceded"
+        - "head_to_head_winrate"
+      categorical:
+        - "group_stage"
+        - "continent_match"
